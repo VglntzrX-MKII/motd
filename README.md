@@ -213,27 +213,4 @@ between use the live check.
   UTF-8 (`LANG`). A terminal that isn't set to UTF-8 but gets such a `LANG` from the server shows
   junk. Fix the terminal's character set, or set `LANG=C` to get the ASCII box.
 
-## Tests
 
-`test_motd.sh` runs the banner as an interactive login shell on a fake terminal, with stand-ins
-for `apt-get`, `dnf`, `grubby`, `last`, `lastb`, `systemctl` and `w`. It covers the output lines,
-when the banner stays silent, the box layout (with and without colour, narrow terminals, ASCII),
-Ctrl-C, a stuck dnf, a missing plugin, and leaks into the shell. It also covers the cache: what the
-refresh writes (and doesn't), reading it as a normal user, and every reason a login has to ignore it
-(another boot, newer package data, wrong owner, writable by others, garbage), long values at 80
-columns, log rotation, and zsh, ksh93 and mksh when they're installed. 90 checks on Ubuntu 24.04, 12 more with
-those shells. A few skip themselves where they can't run: the normal-user checks need `setpriv`
-(not on Ubuntu 16.04), and the rpm symlink check needs a system without `/var/lib/rpm`. The test
-copies `motd.sh` and points it at a test folder, because the real path is fixed in the script.
-
-Run it as root in a throwaway container. It creates `/var/log/btmp`, an apt list file, a fake
-`/boot/vmlinuz-99.1.0-test` and a fake `/boot/vmlinuz-upgrade.x86_64`, then removes them. If either
-of the `/boot` files already exists (leapp-upgraded nodes have the second one), it refuses to run:
-
-```bash
-docker run --rm -v "$PWD":/t:ro almalinux:8  sh /t/test_motd.sh
-docker run --rm -v "$PWD":/t:ro almalinux:9  sh /t/test_motd.sh
-docker run --rm -v "$PWD":/t:ro ubuntu:24.04 sh /t/test_motd.sh
-```
-
-It ends with `all passed` when everything is fine.
