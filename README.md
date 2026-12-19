@@ -72,6 +72,31 @@ hasn't been tested against real dnf5 output.
 
 ## Installing
 
+The quick way, on Ubuntu, Debian, AlmaLinux and the rest of the RHEL family:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/VglntzrX-MKII/motd/main/install.sh | sudo sh
+```
+
+It does what the manual steps below do: puts the banner in `/etc/profile.d`, adds the apt or dnf
+hook that fits the system, and fills the cache once. Piping a script into `sudo sh` means trusting
+it, so if you'd rather look first:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/VglntzrX-MKII/motd/main/install.sh
+less install.sh
+sudo sh install.sh
+```
+
+`MOTD_REF` picks a branch, tag or commit instead of `main`, so every node gets the same version
+(`curl ... | sudo env MOTD_REF=<commit> sh`). To remove it all again:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/VglntzrX-MKII/motd/main/install.sh | sudo sh -s -- --uninstall
+```
+
+### By hand
+
 As root, from this directory. First the banner itself:
 
 ```bash
@@ -103,7 +128,7 @@ MOTD_REFRESH=1; . /etc/profile.d/motd.sh
 
 (or just log in as root once; a root login saves the result too).
 
-To remove everything: delete `/etc/profile.d/motd.sh`, the hook file you installed (and run
+To remove everything by hand: delete `/etc/profile.d/motd.sh`, the hook file you installed (and run
 `systemctl daemon-reload` on Alma), and `/var/cache/motd`.
 
 If you also have a static `/etc/motd` or sshd's `PrintMotd` turned on, those print on their own and

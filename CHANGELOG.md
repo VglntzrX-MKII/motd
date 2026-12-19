@@ -3,6 +3,12 @@
 The original "Land of Linux" script is 1.0-alpha. The versions after it were all done in one go,
 so the split into 2.0 / 2.1 / 2.2 is just a way to group the changes.
 
+## 2.5.0
+
+- `install.sh`: install with one `curl ... | sudo sh` line, and remove with `--uninstall`. It picks the
+  apt or dnf hook by itself and fills the cache once. `MOTD_REF` pins a branch, tag or commit. The
+  banner script itself is unchanged from 2.4.1.
+
 ## 2.4.1
 
 - The security count on Ubuntu counted packages that only have "security" in their name, like
