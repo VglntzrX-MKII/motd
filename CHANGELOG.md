@@ -34,7 +34,6 @@ so the split into 2.0 / 2.1 / 2.2 is just a way to group the changes.
   used to show up as coming from 1.2.3.4. The fields are now read from the right.
 - Ctrl-C in ksh93 said `check failed` and still ran the next dnf call, because ksh93 reports a
   child killed by Ctrl-C as 258 instead of 130.
-- Tests: other shells (zsh, ksh93, mksh) when installed, long values at 80 columns, log rotation.
 
 ## 2.3.1
 
@@ -42,8 +41,6 @@ so the split into 2.0 / 2.1 / 2.2 is just a way to group the changes.
   lists the mirror's publish date, so they always looked older than the cache. Without the apt hook,
   a node could keep showing "up to date" after new security updates arrived. The check now also
   looks at the lists folder, which does get the download time.
-- The test suite refuses to run when `/boot/vmlinuz-upgrade.x86_64` or its fake kernel already exist,
-  instead of overwriting and deleting them. That file is real on nodes upgraded with leapp.
 - `check failed (no local apt/dnf metadata)` is now just `check failed (no local metadata)`.
 - The Reboot line no longer takes leapp's leftover `vmlinuz-upgrade` in `/boot` for a newer kernel
   (it showed `required (boots upgrade)`).
@@ -65,9 +62,7 @@ so the split into 2.0 / 2.1 / 2.2 is just a way to group the changes.
   run are cleaned up.
 - Without the hooks nothing breaks. A root login still fills the cache, and everything else runs
   live like 2.2.0.
-- 27 more tests (64 in total), including the cache read as a normal user. Each safety check was
-  broken on purpose to make sure a test notices. Checked on Ubuntu 16.04 and 24.04 with the real
-  apt hook, and on Alma 8 and 9 with real dnf.
+- Checked on Ubuntu 16.04 and 24.04 with the real apt hook, and on Alma 8 and 9 with real dnf.
 
 ## 2.2.0
 
@@ -128,8 +123,6 @@ after logging in. All of it is read live.
   points and the like aren't interpreted.
 - Dropped: the greeting, the star line, the colour variables, the commented-out code, uptime
   seconds, and the `Avail` column and header line from `df`.
-- Added `test_motd.sh`, 37 checks, passing on Ubuntu 24.04, AlmaLinux 8 and AlmaLinux 9. Each fix
-  was also checked by breaking the code on purpose and making sure a test failed.
 
 ## 1.0-alpha
 
@@ -142,4 +135,4 @@ The original script.
 - Used `echo -e` (dash prints that `-e` literally) and left around 20 variables behind in the
   user's shell.
 - `df` had no timeout, so a dead NFS mount could hang the login.
-- No update, reboot or login info and no tests.
+- No update, reboot or login info.
