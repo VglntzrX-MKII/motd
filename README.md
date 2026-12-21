@@ -2,7 +2,7 @@
 
 Login banner for our Linux nodes. It prints one box with the basics (OS, load, memory), what
 updates are waiting, whether a reboot is due, recent logins and failed logins, disk usage and
-who else is logged in. It replaces the old "Land of Linux" script.
+who else is logged in. 
 
 Nothing is fetched from the network. The update check is kept in one small cache file that root
 keeps fresh, and if that file is missing or out of date the check just runs at login instead.
