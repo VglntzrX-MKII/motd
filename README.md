@@ -1,4 +1,4 @@
-# motd.sh
+# motd (Message of The Day) | For Linux Adminstration
 
 Login banner for our Linux nodes. It prints one box with the basics (OS, load, memory), what
 updates are waiting, whether a reboot is due, recent logins and failed logins, disk usage and
