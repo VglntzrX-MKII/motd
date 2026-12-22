@@ -13,9 +13,10 @@ keeps fresh, and if that file is missing or out of date the check just runs at l
 │ Kernel     4.18.0-553.200.2.el8_10.x86_64                                            │
 │ Uptime     12d 3h 41m                                                                │
 │ CPU        Intel(R) Xeon(R) Gold 6278C CPU @ 2.60GHz (4)                             │
+│ CPU usage  7%  ■·········                                                            │
 │ Load       0.15 0.48 0.28                                                            │
 │ Memory     1.2G / 7.5G (16%)  ■■········                                             │
-│ Swap       none                                                                      │
+│ Swap       0.3G / 4.0G (7%)  ■·········                                              │
 │ IP         192.0.2.10                                                                │
 │ Date       Sat 19 Dec 2026 16:55 CST                                                 │
 │                                                                                      │
@@ -39,6 +40,10 @@ magenta-red on Debian, blue on Fedora, sky blue on AlmaLinux, and so on. Anythin
 
 ## What the lines mean
 
+- **CPU usage**: how busy the CPUs are right now, measured over 0.1 s at login.
+- **Load**: the 1, 5 and 15 minute load averages.
+- **Memory / Swap**: how much is in use, with a meter.
+
 - **Updates / New kernel**: how many packages could be upgraded, how many of those are security
   fixes, and whether a newer kernel is among them.
 - **Reboot**: `required` if the default boot kernel is newer than the running one, if Ubuntu has
@@ -48,8 +53,11 @@ magenta-red on Debian, blue on Fedora, sky blue on AlmaLinux, and so on. Anythin
 - **Failures**: failed logins in the last 24 hours, the latest attempt and the most active source
   IP. Only root (or the `utmp` group) can read `/var/log/btmp`, so other users don't get this line.
 - **Failed**: systemd units that are in a failed state. Only shown when there are any.
-- **Disk**: everything `df -h` lists, with a usage bar (yellow from 75%, red from 90%).
+- **Disk**: everything `df -h` lists, with a usage meter.
 - **Sessions**: the full output of `w`.
+
+The numbers and meters are green when things are fine, yellow from 75% and red from 90%. Load
+counts per CPU core, so on a 4-core node yellow starts at a load of 3.0 and red at 3.6.
 
 ## Where it works
 
@@ -198,8 +206,9 @@ Nothing is left behind in your shell afterwards. The only file it ever writes is
 
 ### How long it takes
 
-With a valid cache a login takes a fraction of a second everywhere (about 0.3 s on Alma 8 in our
-test, down from 2 to 4 s). Without one it runs the live check: Ubuntu about 0.1 s, AlmaLinux 9 about
+With a valid cache a login takes a fraction of a second everywhere (about 0.4 s on Alma 8 in our
+test, down from 2 to 4 s). 0.1 s of that is the CPU measurement, which has to wait a moment
+between two readings. Without one it runs the live check: Ubuntu about 0.1 s, AlmaLinux 9 about
 1 s, AlmaLinux 8 2 to 4 s (dnf starting up three times, more with lots of repos or slow plugins).
 After someone runs `apt` or `dnf` the cache is out of date until the next refresh, and logins in
 between use the live check.

@@ -21,8 +21,9 @@ _motd() (
     esac
     now=$(date +%s)
     read -r upt _ < /proc/uptime; upt=${upt%.*}
-    bar='function bar(p,  s, i) { for (i = 0; i < 10; i++) s = s (i < p / 10 ? F : E)
-         return ((p >= 90) ? R : (p >= 75) ? Y : G) s N }'
+    bar='function lvl(p) { return (p >= 90) ? R : (p >= 75) ? Y : G }
+         function bar(p,  s, i) { for (i = 0; i < 10; i++) s = s (i < p / 10 ? F : E)
+         return lvl(p) s N }'
 
     read -r osid oslike os <<EOF
 $( . /etc/os-release 2>/dev/null; echo "${ID:-unknown} ${ID_LIKE%% *}- ${PRETTY_NAME:-$(uname -s)}" )
@@ -150,8 +151,10 @@ EOF
 
     mem=$(awk -v R="$r" -v Y="$y" -v G="$g" -v N="$n" -v F="$bf" -v E="$be" "$bar"'
         /^MemTotal/{t=$2} /^MemAvailable/{a=$2}
-        END{u=t-a; p=t?int(u*100/t):0; printf "%.1fG / %.1fG (%d%%)  %s", u/1048576, t/1048576, p, bar(p)}' /proc/meminfo)
-    swap=$(awk '/^SwapTotal/{t=$2} /^SwapFree/{f=$2} END{if (t) printf "%.1fG / %.1fG", (t-f)/1048576, t/1048576; else printf "none"}' /proc/meminfo)
+        END{u=t-a; p=t?int(u*100/t):0; printf "%s%.1fG / %.1fG (%d%%)%s  %s", lvl(p), u/1048576, t/1048576, p, N, bar(p)}' /proc/meminfo)
+    swap=$(awk -v R="$r" -v Y="$y" -v G="$g" -v N="$n" -v F="$bf" -v E="$be" "$bar"'
+        /^SwapTotal/{t=$2} /^SwapFree/{f=$2}
+        END{if (!t) { printf "none"; exit }; u=t-f; p=int(u*100/t); printf "%s%.1fG / %.1fG (%d%%)%s  %s", lvl(p), u/1048576, t/1048576, p, N, bar(p)}' /proc/meminfo)
     ips=$(hostname -I 2>/dev/null | awk '{$1=$1; print}')
     cpu=$(awk -F': *' '/^model name/{print $2; exit}' /proc/cpuinfo)
     [ -n "$cpu" ] || cpu=$(LC_ALL=C lscpu 2>/dev/null | awk -F': *' '/^Model name/{print $2; exit}')
@@ -160,8 +163,19 @@ EOF
     _kv OS "$os $(uname -m)"
     _kv Kernel "$(uname -r)"
     _kv Uptime "$((upt / 86400))d $((upt % 86400 / 3600))h $((upt % 3600 / 60))m"
-    _kv CPU "$cpu ($(grep -c '^processor' /proc/cpuinfo))"
-    _kv Load "$(cut -d' ' -f1-3 /proc/loadavg)"
+    ncpu=$(grep -c '^processor' /proc/cpuinfo)
+    _kv CPU "$cpu ($ncpu)"
+    read -r s0 < /proc/stat; sleep 0.1; read -r s1 < /proc/stat
+    use=$(awk -v R="$r" -v Y="$y" -v G="$g" -v N="$n" -v F="$bf" -v E="$be" -v s0="$s0" -v s1="$s1" "$bar"'
+        BEGIN { split(s0, a, " "); split(s1, z, " ")
+                for (i = 2; i <= 9; i++) t += z[i] - a[i]
+                if (t <= 0) exit
+                p = int((t - (z[5] + z[6] - a[5] - a[6])) * 100 / t + 0.5)
+                printf "%s%d%%%s  %s", lvl(p), p, N, bar(p) }')
+    [ -n "$use" ] && _kv "CPU usage" "$use"
+    load=$(awk -v R="$r" -v Y="$y" -v G="$g" -v N="$n" -v c="${ncpu:-1}" "$bar"'
+        { if (c < 1) c = 1; for (i = 1; i <= 3; i++) printf "%s%s%s%s", (i > 1 ? " " : ""), lvl($i * 100 / c), $i, N }' /proc/loadavg)
+    _kv Load "$load"
     _kv Memory "$mem"
     _kv Swap "$swap"
     [ -n "$ips" ] && _kv IP "$ips"
@@ -249,7 +263,7 @@ EOF
                  m = $0; sub(/^[^%]*% +/, "", m); mnt[k] = m
                  if (length($1) > wf) wf = length($1); if (length(m) > wm) wm = length(m) }
         END { for (i = 1; i <= k; i++)
-                printf "  %s%-*s%s  %-*s %6s / %-6s %s %3d%%\n", d, wf, fs[i], N, wm, mnt[i], used[i], size[i], bar(p[i]), p[i] }')"
+                printf "  %s%-*s%s  %-*s %6s / %-6s %s %s%3d%%%s\n", d, wf, fs[i], N, wm, mnt[i], used[i], size[i], bar(p[i]), lvl(p[i]), p[i], N }')"
 
     _out @@Sessions
     _out "$(w 2>/dev/null | sed 's/^/  /')"

@@ -3,6 +3,15 @@
 The original "Land of Linux" script is 1.0-alpha. The versions after it were all done in one go,
 so the split into 2.0 / 2.1 / 2.2 is just a way to group the changes.
 
+## 2.6.0
+
+- New CPU usage line above Load: how busy the CPUs are right now, with a meter. It's measured over 0.1 s
+  at login (two readings of `/proc/stat`), which makes a login about 0.1 s slower.
+- The numbers are coloured like their meters, not just the meters: Memory, Swap, CPU and each
+  Disk percentage, green below 75%, yellow from 75%, red from 90%. Each load average is coloured
+  by load per CPU core on the same scale.
+- Swap shows its percentage and a meter, like Memory.
+
 ## 2.5.0
 
 - `install.sh`: install with one `curl ... | sudo sh` line, and remove with `--uninstall`. It picks the
